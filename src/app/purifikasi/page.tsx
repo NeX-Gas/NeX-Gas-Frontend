@@ -45,7 +45,7 @@ function IllustrationCard({ className }: { className?: string }) {
       )}
     >
       <Image
-        src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/filter-illustration.png`}
+        src="/filter-illustration.png"
         alt="Ilustrasi sistem filtrasi biogas"
         fill
         sizes="(max-width: 1024px) 100vw, 40vw"

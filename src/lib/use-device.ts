@@ -157,7 +157,11 @@ export function useDevice(
 
       let socket: WebSocket;
       try {
-        socket = new WebSocket(`${DEVICE_WS_URL}?ticket=${encodeURIComponent(ticket)}`);
+        // "/ws" relatif -> ws(s)://<host dashboard>/ws
+        const wsUrl = new URL(DEVICE_WS_URL, window.location.href);
+        wsUrl.protocol = wsUrl.protocol.replace(/^http/, "ws");
+        wsUrl.searchParams.set("ticket", ticket);
+        socket = new WebSocket(wsUrl);
       } catch (error) {
         setLastError(error instanceof Error ? error.message : "URL tidak valid");
         setLink("offline");

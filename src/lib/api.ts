@@ -1,5 +1,6 @@
 "use client";
 
+import { isDemoMode } from "./device";
 import type { DeviceCommand } from "./types";
 
 /**
@@ -13,14 +14,13 @@ import type { DeviceCommand } from "./types";
  *   dan `frontend` (bentuk siap pakai untuk dashboard).
  */
 
-export const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "https://backend-production-4135d719.up.railway.app"
-).replace(/\/+$/, "");
+/** Kosong = backend di server yang sama dengan dashboard (`/api/...`). */
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 /** ID alat default; sama dengan `DEFAULT_DEVICE_ID` di backend. */
 export const DEVICE_ID = process.env.NEXT_PUBLIC_DEVICE_ID ?? "nexgas-001";
 
-export const isApiConfigured = API_URL.length > 0;
+export const isApiConfigured = !isDemoMode;
 
 export type UserRole = "admin" | "operator" | "viewer";
 

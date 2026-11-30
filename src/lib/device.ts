@@ -513,6 +513,6 @@ export function messagesFromSnapshot(snapshot: {
 export const DEVICE_WS_URL =
   process.env.NEXT_PUBLIC_WS_URL ??
   process.env.NEXT_PUBLIC_DEVICE_WS_URL ??
-  "wss://backend-production-4135d719.up.railway.app/ws";
+  "/ws"; // relatif = WebSocket di server yang sama dengan dashboard
 
 export const isDemoMode = DEVICE_WS_URL.length === 0;
