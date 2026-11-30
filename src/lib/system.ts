@@ -43,7 +43,7 @@ export const emptySystem: SystemState = {
     uptimeMs: 0,
     h2sBefore: SENSOR_UNAVAILABLE,
     h2sAfter: SENSOR_UNAVAILABLE,
-    ch4: SENSOR_UNAVAILABLE,
+    leakFilter: SENSOR_UNAVAILABLE,
     leak: SENSOR_UNAVAILABLE,
     pressureDigester: SENSOR_UNAVAILABLE,
     pressureCollector: SENSOR_UNAVAILABLE,
@@ -60,7 +60,7 @@ export const emptySystem: SystemState = {
     rawPc: SENSOR_UNAVAILABLE,
     phVolts: SENSOR_UNAVAILABLE,
     r0h2s: SENSOR_UNAVAILABLE,
-    r0ch4: SENSOR_UNAVAILABLE,
+    r0leakFilter: SENSOR_UNAVAILABLE,
     r0leak: SENSOR_UNAVAILABLE,
   },
   valveOpen: false,
@@ -88,7 +88,7 @@ export const initialSystem: SystemState = {
     uptimeMs: 0,
     h2sBefore: SENSOR_UNAVAILABLE,
     h2sAfter: SENSOR_UNAVAILABLE,
-    ch4: SENSOR_UNAVAILABLE,
+    leakFilter: SENSOR_UNAVAILABLE,
     leak: SENSOR_UNAVAILABLE,
     pressureDigester: SENSOR_UNAVAILABLE,
     pressureCollector: SENSOR_UNAVAILABLE,
@@ -105,7 +105,7 @@ export const initialSystem: SystemState = {
     rawPc: SENSOR_UNAVAILABLE,
     phVolts: SENSOR_UNAVAILABLE,
     r0h2s: SENSOR_UNAVAILABLE,
-    r0ch4: SENSOR_UNAVAILABLE,
+    r0leakFilter: SENSOR_UNAVAILABLE,
     r0leak: SENSOR_UNAVAILABLE,
   },
   valveOpen: false,
@@ -146,8 +146,8 @@ export function computeNext(prev: SystemState): SystemState {
     0.5,
     28,
   );
-  t.ch4 = clamp(t.ch4 + rand(-8000, 8000), 450000, 800000); // ppm (45-80 %)
   t.leak = clamp(t.leak + rand(-30, 32), 0, 1500);
+  t.leakFilter = clamp(t.leakFilter + rand(-30, 32), 0, 1500);
   t.temperature = clamp(t.temperature + rand(-0.3, 0.3), 26, 40);
   t.humidity = clamp(t.humidity + rand(-1.5, 1.5), 55, 99);
   t.gasLineTemperature = clamp(
@@ -160,7 +160,8 @@ export function computeNext(prev: SystemState): SystemState {
   t.pressureCollector = clamp(t.pressureCollector - rand(0.004, 0.018), 0, 3);
 
   let valveOpen = prev.valveOpen;
-  const leakDanger = t.leak >= THRESHOLDS.leakDanger;
+  const leakMax = Math.max(t.leak, t.leakFilter);
+  const leakDanger = leakMax >= THRESHOLDS.leakDanger;
 
   if (prev.valveMode === "auto") {
     if (leakDanger) {
@@ -205,7 +206,7 @@ export function computeNext(prev: SystemState): SystemState {
     valveOpen,
     filterHealth,
     filterWarning: t.h2sAfter >= THRESHOLDS.h2sWarn,
-    leakWarning: t.leak >= THRESHOLDS.leakWarn,
+    leakWarning: leakMax >= THRESHOLDS.leakWarn,
     deviceOnline: true,
     lastSeen: Date.now(),
   };

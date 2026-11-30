@@ -72,8 +72,8 @@ function DiagnosticBanner({ className }: { className?: string }) {
   const { telemetry, deviceOnline } = useAppStore();
   const readings = [
     telemetry.h2sAfter,
-    telemetry.ch4,
     telemetry.leak,
+    telemetry.leakFilter,
     telemetry.ph,
     telemetry.temperature,
     telemetry.pressureDigester,

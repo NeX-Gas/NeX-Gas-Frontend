@@ -5,7 +5,6 @@ import {
   Cpu,
   Droplets,
   Filter,
-  Flame,
   Gauge,
   Hand,
   Lock,
@@ -74,9 +73,40 @@ function StatTile({
   );
 }
 
+/** Satu detektor kebocoran MQ-4; nada mengikuti ambang waspada/bahaya. */
+function LeakTile({ label, ppm, hint }: { label: string; ppm: number; hint: string }) {
+  const available = hasValue(ppm);
+  const tone: Tone = !available
+    ? "neutral"
+    : ppm >= THRESHOLDS.leakDanger
+      ? "danger"
+      : ppm >= THRESHOLDS.leakWarn
+        ? "warn"
+        : "good";
+  return (
+    <StatTile
+      label={label}
+      value={fmtValue(ppm, 1)}
+      unit="ppm"
+      icon={Siren}
+      tone={tone}
+      status={
+        !available
+          ? "Menunggu data alat"
+          : tone === "danger"
+            ? "Bocor berbahaya!"
+            : tone === "warn"
+              ? "Bocor terdeteksi"
+              : "Di bawah ambang"
+      }
+      hint={hint}
+    />
+  );
+}
+
 export function GasMonitor({ className }: { className?: string }) {
   const { telemetry, filterWarning, leakWarning, filterHealth } = useAppStore();
-  const { h2sBefore, h2sAfter, ch4, leak } = telemetry;
+  const { h2sBefore, h2sAfter, leak, leakFilter } = telemetry;
 
   const effectiveness =
     hasValue(h2sBefore) && hasValue(h2sAfter) && h2sBefore > 0
@@ -84,14 +114,12 @@ export function GasMonitor({ className }: { className?: string }) {
       : 0;
   const beforeAvailable = hasValue(h2sBefore);
   const afterAvailable = hasValue(h2sAfter);
-  const ch4Available = hasValue(ch4);
-  // Firmware mengirim estimate ppm dari kurva MQ-4; UI menampilkan % (ppm/10.000).
-  const ch4Pct = ch4Available ? ch4 / 10000 : ch4;
   const leakAvailable = hasValue(leak);
+  const leakFilterAvailable = hasValue(leakFilter);
   const afterTone = h2sTone(h2sAfter);
 
-  const hasAnyGas = afterAvailable || ch4Available || leakAvailable;
-  const canEvaluateSafety = afterAvailable && ch4Available;
+  const hasAnyGas = afterAvailable || leakAvailable || leakFilterAvailable;
+  const canEvaluateSafety = afterAvailable && leakAvailable && leakFilterAvailable;
   const overall: Tone = !hasAnyGas
     ? "neutral"
     : leakWarning
@@ -117,7 +145,7 @@ export function GasMonitor({ className }: { className?: string }) {
         <div>
           <SectionLabel>Monitoring Gas</SectionLabel>
           <h3 className="mt-1 text-lg font-semibold text-ink">
-            Kualitas Biogas
+            H₂S dan Kebocoran Metana
           </h3>
         </div>
         <StatusPill tone={overall}>{overallText}</StatusPill>
@@ -158,30 +186,8 @@ export function GasMonitor({ className }: { className?: string }) {
               : "Sensor MQ-136 outlet"
           }
         />
-        <StatTile
-          label="Metana (CH₄)"
-          value={fmtValue(ch4Pct, 1)}
-          unit="%"
-          icon={Flame}
-          tone={ch4Available ? "good" : "neutral"}
-          status={ch4Available ? "Estimasi" : "Menunggu data alat"}
-          hint={ch4Available ? "Estimasi MQ-4 (ppm ÷ 10.000)" : "Sensor MQ-4 #1 digestate"}
-        />
-        <StatTile
-          label="Kebocoran Metana"
-          value={hasValue(leak) ? fmtValue(leak, 1) : "—"}
-          unit="ppm"
-          icon={Siren}
-          tone={!leakAvailable ? "neutral" : leakWarning ? "danger" : "neutral"}
-          status={
-            !leakAvailable
-              ? "Menunggu data alat"
-              : leakWarning
-                ? "Bocor terdeteksi"
-                : "Di bawah ambang"
-          }
-          hint="Sensor MQ-4 #2 ambient"
-        />
+        <LeakTile label="Bocor dekat Digester" ppm={leak} hint="MQ-4 #1 di udara sekitar digester" />
+        <LeakTile label="Bocor dekat Filter/Output" ppm={leakFilter} hint="MQ-4 #2 di udara sekitar filter/output" />
       </div>
 
       <div className="flex flex-col gap-2">

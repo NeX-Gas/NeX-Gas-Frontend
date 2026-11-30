@@ -13,7 +13,7 @@ import type {
  * Adapter payload firmware -> state dashboard.
  *
  * Firmware (`NeX-Gas-Firmware.ino`) mengirim JSON apa adanya:
- *   telemetry : ts, uptimeMs, h2sBefore, h2sAfter, ch4, leak, pressure*,
+ *   telemetry : ts, uptimeMs, h2sBefore, h2sAfter, leak, leakFilter, pressure*,
  *               temperature, humidity, gasLine*, ph, flow, gasSinceStartL,
  *               sensorsReady, rssi
  *   state     : valveOpen, valveMode, filterWarning, leakWarning, filterHealth,
@@ -58,8 +58,8 @@ export function normalizeTelemetry(
     // -1 = MQ-136 kedua belum dipasang; jangan diubah jadi 0.
     h2sBefore: num(src.h2sBefore, prev.h2sBefore),
     h2sAfter: num(src.h2sAfter, prev.h2sAfter),
-    ch4: num(src.ch4, prev.ch4),
     leak: num(src.leak, prev.leak),
+    leakFilter: num(src.leakFilter, prev.leakFilter),
     pressureDigester: num(src.pressureDigester, prev.pressureDigester),
     pressureCollector: num(src.pressureCollector, prev.pressureCollector),
     temperature: num(src.temperature, prev.temperature),
@@ -79,8 +79,8 @@ export function normalizeTelemetry(
     rawPc: num(src.rawPc, prev.rawPc),
     phVolts: num(src.phVolts, prev.phVolts),
     r0h2s: num(src.r0h2s, prev.r0h2s),
-    r0ch4: num(src.r0ch4, prev.r0ch4),
     r0leak: num(src.r0leak, prev.r0leak),
+    r0leakFilter: num(src.r0leakFilter, prev.r0leakFilter),
   };
 }
 
@@ -152,9 +152,9 @@ export function applyMessage(
       const filterWarning =
         isSensorValue(telemetry.h2sAfter) &&
         telemetry.h2sAfter >= THRESHOLDS.h2sWarn;
-      const leakWarning =
-        isSensorValue(telemetry.leak) &&
-        telemetry.leak >= THRESHOLDS.leakWarn;
+      const leakWarning = [telemetry.leak, telemetry.leakFilter].some(
+        (ppm) => isSensorValue(ppm) && ppm >= THRESHOLDS.leakWarn,
+      );
 
       const receivedMs = message.receivedAt ? new Date(message.receivedAt).getTime() : NaN;
       const teleTsMs = Number.isFinite(receivedMs) && receivedMs > 0
@@ -272,8 +272,8 @@ function telemetryFromBackend(envelope: Record<string, unknown>): Record<string,
       uptimeMs: nullToUnavailable(data.uptimeMs),
       h2sBefore: nullToUnavailable(data.h2sBefore),
       h2sAfter: nullToUnavailable(data.h2sAfter),
-      ch4: nullToUnavailable(data.ch4Estimate ?? data.ch4),
       leak: nullToUnavailable(data.leakPpm ?? data.leak),
+      leakFilter: nullToUnavailable(data.leakFilterPpm ?? data.leakFilter),
       pressureDigester: nullToUnavailable(data.pressureDigesterKpa ?? data.pressureDigester),
       pressureCollector: nullToUnavailable(data.pressureCollectorKpa ?? data.pressureCollector),
       temperature: nullToUnavailable(data.temperatureC ?? data.temperature),
@@ -291,8 +291,8 @@ function telemetryFromBackend(envelope: Record<string, unknown>): Record<string,
       rawPc: nullToUnavailable(raw.rawPc),
       phVolts: nullToUnavailable(raw.phVolts),
       r0h2s: nullToUnavailable(raw.r0h2s),
-      r0ch4: nullToUnavailable(raw.r0ch4),
       r0leak: nullToUnavailable(raw.r0leak),
+      r0leakFilter: nullToUnavailable(raw.r0leakFilter),
     };
   }
 
@@ -301,8 +301,8 @@ function telemetryFromBackend(envelope: Record<string, unknown>): Record<string,
     ts: 0,
     h2sBefore: nullToUnavailable(source.h2sBefore),
     h2sAfter: nullToUnavailable(source.h2sAfter),
-    ch4: nullToUnavailable(source.ch4),
     leak: nullToUnavailable(source.leak),
+    leakFilter: nullToUnavailable(source.leakFilter),
     pressureDigester: nullToUnavailable(source.pressureDigester),
     pressureCollector: nullToUnavailable(source.pressureCollector),
     temperature: nullToUnavailable(source.temperature),
@@ -349,8 +349,8 @@ function stateFromBackend(envelope: Record<string, unknown>): Record<string, unk
     state.telemetry = {
       h2sBefore: nullToUnavailable(telemetry.h2sBefore),
       h2sAfter: nullToUnavailable(telemetry.h2sAfter),
-      ch4: nullToUnavailable(telemetry.ch4),
       leak: nullToUnavailable(telemetry.leak),
+      leakFilter: nullToUnavailable(telemetry.leakFilter),
       pressureDigester: nullToUnavailable(telemetry.pressureDigester),
       pressureCollector: nullToUnavailable(telemetry.pressureCollector),
       temperature: nullToUnavailable(telemetry.temperature),
