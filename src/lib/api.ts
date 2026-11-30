@@ -14,7 +14,7 @@ import type { DeviceCommand } from "./types";
  */
 
 export const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ?? "https://backend-production-4135d719.up.railway.app"
+  process.env.NEXT_PUBLIC_API_URL ?? "https://nexgas-api.samvivan.my.id"
 ).replace(/\/+$/, "");
 
 /** ID alat default; sama dengan `DEFAULT_DEVICE_ID` di backend. */
