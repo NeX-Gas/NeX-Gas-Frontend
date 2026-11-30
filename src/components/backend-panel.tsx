@@ -19,7 +19,7 @@ import { cn } from "@/lib/cn";
 
 /** URL panjang dipotong biar tidak merusak layout. */
 function shortUrl(url: string): string {
-  if (!url) return "belum diset";
+  if (!url) return "server ini";
   return url.replace(/^https?:\/\//, "").replace(/^wss?:\/\//, "…");
 }
 
@@ -136,11 +136,10 @@ export function BackendPanel({ className }: { className?: string }) {
 
       {!apiConfigured ? (
         <p className="rounded-lg bg-info-100 p-3 text-[12px] leading-4 text-ink-2">
-          Isi <code className="font-semibold">NEXT_PUBLIC_API_URL</code> (mis.
-          <code className="font-semibold"> https://api.nex-gas.id</code>) dan{" "}
-          <code className="font-semibold">NEXT_PUBLIC_WS_URL</code> di environment
-          Vercel, lalu redeploy. Tanpa itu dashboard tetap jalan dengan simulator
-          lokal dan perintah tidak bisa dikirim.
+          Mode demo: <code className="font-semibold">NEXT_PUBLIC_WS_URL</code> diisi
+          kosong saat build, jadi dashboard memakai simulator lokal dan perintah
+          tidak dikirim. Hapus variabel itu agar dashboard memakai backend di
+          server yang sama.
         </p>
       ) : null}
 
