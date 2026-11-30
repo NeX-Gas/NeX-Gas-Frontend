@@ -62,7 +62,7 @@ export type CalibrationReadback = {
   pd?: { ok?: boolean; scale?: number; offset?: number };
   pc?: { ok?: boolean; scale?: number; offset?: number };
   ph?: { ok?: boolean; v686?: number; v401?: number };
-  mq?: { h2s?: number; ch4?: number; leak?: number };
+  mq?: { h2s?: number; leak?: number; leakFilter?: number };
   env?: { ds?: number; dhtT?: number; dhtH?: number };
   flow?: number;
 };
@@ -80,7 +80,8 @@ export type Telemetry = {
   /** -1 selama MQ-136 kedua belum dipasang */
   h2sBefore: number;
   h2sAfter: number;
-  ch4: number;
+  /** MQ-4 kebocoran dekat filter/output (ppm), -1 = belum ada. */
+  leakFilter: number;
   leak: number;
   pressureDigester: number;
   pressureCollector: number;
@@ -101,7 +102,7 @@ export type Telemetry = {
   rawPc: number;
   phVolts: number;
   r0h2s: number;
-  r0ch4: number;
+  r0leakFilter: number;
   r0leak: number;
 };
 
@@ -171,5 +172,5 @@ export type DeviceCommand =
         kpa: number;
       };
     }
-  | { cal_mq: { gas: "h2s" | "ch4" | "leak"; ref_ppm: number } }
+  | { cal_mq: { gas: "h2s" | "leak" | "leak_filter"; ref_ppm: number } }
   | { cal_ph: { ph: number } };

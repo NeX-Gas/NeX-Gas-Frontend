@@ -360,7 +360,11 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       notify("Ditolak: valve terkunci pengaman kebocoran — reset latch di halaman Kalibrasi");
       return;
     }
-    if (isSensorValue(s.telemetry.leak) && s.telemetry.leak >= THRESHOLDS.leakDanger) {
+    if (
+      [s.telemetry.leak, s.telemetry.leakFilter].some(
+        (ppm) => isSensorValue(ppm) && ppm >= THRESHOLDS.leakDanger,
+      )
+    ) {
       notify("Ditolak: kebocoran metana terdeteksi — valve tetap tertutup");
       return;
     }

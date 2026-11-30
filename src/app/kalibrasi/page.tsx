@@ -262,7 +262,7 @@ function MqCard({
   ppm,
   r0,
 }: {
-  sensor: "h2s" | "ch4" | "leak";
+  sensor: "h2s" | "leak" | "leak_filter";
   title: string;
   gas: string;
   rs: number;
@@ -656,20 +656,20 @@ export default function KalibrasiPage() {
           r0={cal?.mq?.h2s}
         />
         <MqCard
-          sensor="ch4"
-          title="MQ-4 jalur gas"
-          gas="CH₄"
-          rs={telemetry.r0ch4 > 0 ? telemetry.r0ch4 : -1}
-          ppm={telemetry.ch4}
-          r0={cal?.mq?.ch4}
-        />
-        <MqCard
           sensor="leak"
-          title="MQ-4 ambient"
+          title="MQ-4 dekat digester"
           gas="Kebocoran"
           rs={telemetry.r0leak > 0 ? telemetry.r0leak : -1}
           ppm={telemetry.leak}
           r0={cal?.mq?.leak}
+        />
+        <MqCard
+          sensor="leak_filter"
+          title="MQ-4 dekat filter/output"
+          gas="Kebocoran"
+          rs={telemetry.r0leakFilter > 0 ? telemetry.r0leakFilter : -1}
+          ppm={telemetry.leakFilter}
+          r0={cal?.mq?.leakFilter}
         />
       </div>
 

@@ -58,7 +58,7 @@ export const operationalSettings = [
   {
     id: "s2",
     title: "Kalibrasi Sensor",
-    desc: "Sensor Tekanan ×2, MQ-136 H₂S, MQ-4 Metana, DHT22 & Probe pH",
+    desc: "Sensor Tekanan ×2, MQ-136 H₂S, MQ-4 ×2 detektor kebocoran, DHT22 & Probe pH",
   },
   {
     id: "s3",

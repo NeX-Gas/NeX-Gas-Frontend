@@ -368,7 +368,7 @@ export type CalibrationRequest =
   | { action: "begin"; sensor: string }
   | { action: "point"; sensor: "pressure_digester" | "pressure_collector"; kpa: number }
   | { action: "ph"; buffer: number }
-  | { action: "mq"; sensor: "h2s" | "ch4" | "leak"; refPpm?: number }
+  | { action: "mq"; sensor: "h2s" | "leak" | "leak_filter"; refPpm?: number }
   | { action: "set"; sensor: "ds18b20" | "dht22" | "flow"; value?: number; t?: number; h?: number }
   | { action: "tare"; sensor: "pressure_digester" | "pressure_collector" }
   | { action: "reset"; sensor: "pressure_digester" | "pressure_collector" | "ph" }
