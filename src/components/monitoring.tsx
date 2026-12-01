@@ -354,7 +354,9 @@ export function ValveControl({ className }: { className?: string }) {
         </div>
         {leakWarning ? (
           <p className="mt-1 font-semibold text-danger">
-            Kebocoran metana — valve dipaksa tertutup (fail-safe).
+            {valveMode === "manual"
+              ? "Kebocoran metana — mode manual: fail-safe nonaktif, valve tidak diubah."
+              : "Kebocoran metana — valve dipaksa tertutup (fail-safe)."}
           </p>
         ) : !pressureCalibrated ? (
           <p className="mt-1 font-semibold text-danger">
@@ -364,7 +366,8 @@ export function ValveControl({ className }: { className?: string }) {
         ) : (
           <p className="mt-1 text-muted">
             Buka ≥ {THRESHOLDS.valveOpenAt.toFixed(1)} kPa · Tutup ≤{" "}
-            {THRESHOLDS.valveCloseAt.toFixed(1)} kPa · Fail-safe N/C
+            {THRESHOLDS.valveCloseAt.toFixed(1)} kPa ·{" "}
+            {valveMode === "manual" ? "Mode manual: fail-safe nonaktif" : "Fail-safe N/C"}
             {canCommand ? "" : " · perintah belum tersambung ke alat"}
           </p>
         )}
