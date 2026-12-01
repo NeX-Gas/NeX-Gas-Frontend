@@ -13,7 +13,6 @@ import {
 import { CheckCircle2 } from "lucide-react";
 import { filterUnits } from "@/lib/mock";
 import { usePersistentState } from "@/lib/storage";
-import { THRESHOLDS } from "@/lib/system";
 import { useDevice } from "@/lib/use-device";
 import {
   API_URL,
@@ -29,7 +28,7 @@ import {
   type CalibrationRequest,
   type CalibrationResult,
 } from "@/lib/api";
-import { DEVICE_WS_URL, isSensorValue } from "@/lib/device";
+import { DEVICE_WS_URL } from "@/lib/device";
 import type {
   AppNotification,
   DeviceCommand,
@@ -354,18 +353,6 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     const s = systemRef.current;
     if (s.valveMode !== "manual") {
       notify("Pilih mode Manual dulu untuk mengontrol valve");
-      return;
-    }
-    if (s.leakLatched) {
-      notify("Ditolak: valve terkunci pengaman kebocoran — reset latch di halaman Kalibrasi");
-      return;
-    }
-    if (
-      [s.telemetry.leak, s.telemetry.leakFilter].some(
-        (ppm) => isSensorValue(ppm) && ppm >= THRESHOLDS.leakDanger,
-      )
-    ) {
-      notify("Ditolak: kebocoran metana terdeteksi — valve tetap tertutup");
       return;
     }
     const sent = await sendCommand({ valve: "open" });
