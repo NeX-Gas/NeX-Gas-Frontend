@@ -31,7 +31,8 @@ function Sidebar({
   onToggle: () => void;
 }) {
   const { isActive } = useActive();
-  const { criticalCount, link, deviceOnline } = useAppStore();
+  const { criticalCount, link, deviceOnline, auth } = useAppStore();
+  const isAdmin = auth?.user.role === "admin";
   const isLive = link === "live" && deviceOnline;
   const unitLabel =
     link === "live"
@@ -65,7 +66,7 @@ function Sidebar({
       </div>
 
       <nav className={cn("flex flex-1 flex-col gap-1", collapsed ? "px-2" : "px-3")}>
-        {navItems.map((item) => {
+        {navItems.filter((item) => !item.adminOnly || isAdmin).map((item) => {
           const active = isActive(item.href);
           const Icon = item.icon;
           const badge = item.href === "/notifikasi" && criticalCount > 0;
@@ -234,7 +235,7 @@ function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-info-100 bg-canvas/90 backdrop-blur-md lg:hidden">
       <div className="mx-auto flex h-20 max-w-md items-stretch justify-around px-1">
-        {navItems.map((item) => {
+        {navItems.filter((item) => !item.desktopOnly).map((item) => {
           const active = isActive(item.href);
           const Icon = item.icon;
           return (

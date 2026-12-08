@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ClipboardList, Fuel, Plus, TrendingUp } from "lucide-react";
 import { Button } from "@/components/button";
 import { LogInputModal } from "@/components/log-modal";
+import { ExportLinkCard } from "@/components/export-link-card";
 import { ProductionChart, type Bar } from "@/components/production-chart";
 import { Card, ScreenTitle, SectionLabel, StatusPill } from "@/components/ui";
 import { useAppStore } from "@/components/app-store";
@@ -225,6 +226,7 @@ export default function RiwayatPage() {
       <div className="flex flex-col gap-4 lg:col-span-5 lg:gap-6">
         <GasTotalCard totalM3={total30} />
         <QuickAction onLog={() => setOpen(true)} />
+        <ExportLinkCard />
       </div>
 
       <section className="flex flex-col gap-3 lg:col-span-12">
