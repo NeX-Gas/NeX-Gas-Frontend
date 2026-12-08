@@ -572,3 +572,114 @@ export async function postCommand(command: DeviceCommand): Promise<CommandResult
         : "Perintah terkirim ke topik MQTT alat (eksekusi tetap diatur firmware).",
   };
 }
+
+// ---------------------------------------------------------------------------
+// Ekspor data (admin)
+// ---------------------------------------------------------------------------
+
+export type ExportFormat = "csv" | "csv-semicolon" | "json";
+
+export type ExportDatasetKey = "telemetry" | "events" | "state" | "status" | "messages" | "audit";
+
+export type ExportDatasetInfo = {
+  key: ExportDatasetKey;
+  label: string;
+  description: string;
+  columns: string[];
+  deviceScoped: boolean;
+  total: number;
+  firstAt: string | null;
+  lastAt: string | null;
+};
+
+export type ExportCatalog = {
+  deviceId: string | null;
+  defaultDeviceId: string;
+  retentionDays: Partial<Record<ExportDatasetKey, number>>;
+  datasets: ExportDatasetInfo[];
+};
+
+export async function fetchExportCatalog(deviceId?: string): Promise<ExportCatalog> {
+  const query = deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : "";
+  return (await apiFetch(`/api/export/datasets${query}`)) as unknown as ExportCatalog;
+}
+
+export type ExportParams = {
+  format: ExportFormat;
+  deviceId?: string;
+  /** ISO instant (inklusif). */
+  from?: string;
+  /** ISO instant (inklusif). */
+  to?: string;
+};
+
+function fileNameFrom(response: Response, fallback: string): string {
+  const header = response.headers.get("Content-Disposition") ?? "";
+  const match = /filename="?([^";]+)"?/i.exec(header);
+  return match?.[1] ?? fallback;
+}
+
+/**
+ * Unduh file terautentikasi (Bearer) lalu simpan lewat browser. Endpoint ekspor
+ * butuh header Authorization, jadi tidak bisa memakai `<a href>` biasa.
+ */
+async function apiDownload(path: string, fallbackName: string): Promise<{ fileName: string; bytes: number }> {
+  const send = async (): Promise<Response> => {
+    const token = await getAccessToken();
+    if (!token) throw new ApiError("Butuh login backend untuk aksi ini.", 401);
+    try {
+      return await fetch(`${API_URL}${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
+      });
+    } catch {
+      throw new ApiError("Backend tidak bisa dihubungi. Cek NEXT_PUBLIC_API_URL dan CORS.");
+    }
+  };
+
+  let response = await send();
+  if (response.status === 401) {
+    const session = getSession();
+    if (session) {
+      try {
+        await refreshSession(session);
+        response = await send();
+      } catch {
+        // pesan error di bawah
+      }
+    }
+  }
+  if (!response.ok) {
+    throw new ApiError(describeError(response.status, await readJson(response)), response.status);
+  }
+
+  const blob = await response.blob();
+  const fileName = fileNameFrom(response, fallbackName);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return { fileName, bytes: blob.size };
+}
+
+export function downloadExport(dataset: ExportDatasetKey, params: ExportParams) {
+  const query = new URLSearchParams({ format: params.format });
+  if (params.deviceId) query.set("deviceId", params.deviceId);
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
+  try {
+    query.set("tz", Intl.DateTimeFormat().resolvedOptions().timeZone);
+  } catch {
+    // browser tanpa Intl time zone: kolom waktu lokal dilewati
+  }
+  const ext = params.format === "json" ? "json" : "csv";
+  return apiDownload(`/api/export/${dataset}?${query.toString()}`, `nexgas-${dataset}.${ext}`);
+}
+
+export function downloadDatabaseBackup() {
+  return apiDownload("/api/export/database", "nexgas.sqlite");
+}

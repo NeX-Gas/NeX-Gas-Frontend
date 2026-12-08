@@ -9,6 +9,7 @@ import { BackendPanel } from "@/components/backend-panel";
 import { FirmwareCard } from "@/components/firmware-card";
 import { SecurityCard } from "@/components/security-card";
 import { ConfigCard } from "@/components/config-card";
+import { ExportLinkCard } from "@/components/export-link-card";
 import { operationalSettings } from "@/lib/mock";
 import { THRESHOLDS } from "@/lib/system";
 import type { Language } from "@/lib/types";
@@ -156,6 +157,7 @@ export default function PengaturanPage() {
           <ChevronRight className="size-4" />
         </Link>
       </Card>
+      <ExportLinkCard className="lg:col-span-12" />
       <FirmwareCard className="lg:col-span-12" />
       <SecurityCard className="lg:col-span-12" />
       <ConfigCard className="lg:col-span-12" />
